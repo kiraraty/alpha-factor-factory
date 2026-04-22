@@ -1,0 +1,22 @@
+output:
+  events_path: "outputs/external_events_gdelt_local.csv"
+  signals_path: "outputs/external_event_gdelt_local_signals.csv"
+
+signal:
+  prefix: "event"
+  active_window_hours: 12
+  long_window_hours: 72
+  decay_half_life_hours: 6
+  # bars_path: "data/raw/ohlcv.csv"
+  # bars_timestamp_col: "timestamp"
+
+sources:
+  - name: "gdelt_local_mirror"
+    kind: "gdelt_events_dir"
+    location: "data/gdelt_events"
+    source: "GDELT"
+    event_group: "news"
+    event_type: "news_event"
+    impact_type: "medium"
+    confidence: 0.6
+    source_priority: 10

@@ -1,0 +1,14 @@
+[
+  {
+    "name": "expr_001",
+    "expression": "DECAY3(ema_spread)"
+  },
+  {
+    "name": "expr_002",
+    "expression": "DIV(ema_12_slope,ADD(ABS(atr_norm_14),1.0))"
+  },
+  {
+    "name": "expr_003",
+    "expression": "GATE(price_z_60,ret_3,NEG(ret_3))"
+  }
+]

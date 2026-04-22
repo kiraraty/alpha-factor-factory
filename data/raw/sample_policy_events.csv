@@ -1,0 +1,4 @@
+event_ts,headline,url,notes,source,label,event_group,impact_type,event_weight
+2025-01-05T08:00:00Z,Sample tariff announcement,https://example.com/policy-1,Example policy event,WhiteHouse,tariff_announcement,policy,high,1.0
+2025-01-10T14:30:00Z,Sample sanction update,https://example.com/policy-2,Example sanction update,Treasury,sanction_update,policy,medium,0.8
+2025-01-18T20:00:00Z,Sample policy statement,https://example.com/policy-3,Example communication event,USTR,policy_statement,policy,medium,0.6

@@ -1,0 +1,20 @@
+[
+  {
+    "name": "llm_stg_ema_spread_tf",
+    "factor": "ema_spread",
+    "style": "trend_follow",
+    "entry_z": 1.4,
+    "exit_z": 0.4,
+    "hold_bars": 12,
+    "allow_short": true
+  },
+  {
+    "name": "llm_stg_rsi14_mr",
+    "factor": "rsi_14",
+    "style": "mean_revert",
+    "entry_z": 1.6,
+    "exit_z": 0.3,
+    "hold_bars": 6,
+    "allow_short": false
+  }
+]

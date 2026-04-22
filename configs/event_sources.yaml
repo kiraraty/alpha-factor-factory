@@ -1,0 +1,33 @@
+output:
+  events_path: "outputs/external_events_normalized.csv"
+  signals_path: "outputs/external_event_signals.csv"
+
+signal:
+  prefix: "event"
+  active_window_hours: 12
+  long_window_hours: 72
+  decay_half_life_hours: 6
+  # 可选：如果你想同时输出对齐后的信号表，填入 K 线文件路径
+  # bars_path: "data/raw/ohlcv.csv"
+  # bars_timestamp_col: "timestamp"
+
+sources:
+  # CSV/JSON/RSS/HTML 都能接；这里先给一个仓库内事件样例。
+  - name: "sample_policy_events"
+    kind: "csv"
+    location: "data/raw/sample_policy_events.csv"
+    source: "WhiteHouse"
+    event_group: "policy"
+    event_type: "policy_shock"
+    impact_type: "high"
+    confidence: 1.0
+    field_map:
+      event_ts: "event_ts"
+      headline: "headline"
+      url: "url"
+      notes: "notes"
+      source: "source"
+      event_type: "label"
+      event_group: "event_group"
+      impact_type: "impact_type"
+      confidence: "event_weight"

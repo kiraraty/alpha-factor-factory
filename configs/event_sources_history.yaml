@@ -1,0 +1,138 @@
+output:
+  events_path: "outputs/external_events_history.csv"
+  signals_path: "outputs/external_event_history_signals.csv"
+
+signal:
+  prefix: "event"
+  active_window_hours: 12
+  long_window_hours: 72
+  decay_half_life_hours: 6
+  # 如果要直接对齐到某个回测用 K 线文件，取消注释：
+  # bars_path: "data/raw/ohlcv.csv"
+  # bars_timestamp_col: "timestamp"
+
+sources:
+  # GDELT 官方事件档案，适合历史新闻/宏观/政策冲击回放。
+  # 这里示例先放一个单日历史文件；真要做全历史，建议批量下载后做本地镜像，再用 zip_csv 批量扫。
+  - name: "gdelt_daily_sample"
+    kind: "gdelt_events_zip"
+    location: "https://data.gdeltproject.org/events/20251222.export.CSV.zip"
+    source: "GDELT"
+    event_group: "news"
+    event_type: "news_event"
+    impact_type: "medium"
+    confidence: 0.6
+    source_priority: 10
+
+  # SEC 官方公告档案，适合监管、财报、重大披露等历史事件。
+  - name: "sec_press_releases"
+    kind: "rss"
+    location: "https://www.sec.gov/news/pressreleases.rss"
+    source: "SEC"
+    event_group: "regulation"
+    event_type: "press_release"
+    impact_type: "high"
+    confidence: 0.8
+    source_priority: 90
+    field_map:
+      event_ts: "pubDate"
+      headline: "title"
+      url: "link"
+      notes: "description"
+
+  # White House 历史政策档案，适合行政令、声明、记者会等。
+  # page_end 只是示例窗口，实际做全年回放时可按需加大。
+  - name: "white_house_statements"
+    kind: "paginated_html"
+    location: "https://www.whitehouse.gov/briefing-room/statements-releases/page/1/"
+    page_template: "https://www.whitehouse.gov/briefing-room/statements-releases/page/{page}/"
+    page_start: 1
+    page_end: 40
+    page_step: 1
+    source: "WhiteHouse"
+    event_group: "policy"
+    event_type: "statement"
+    impact_type: "high"
+    confidence: 0.9
+    source_priority: 100
+    link_include_regex: "https://www.whitehouse.gov/(briefings-statements|releases)/"
+    link_exclude_regex: "/page/\\d+/?$"
+    title_exclude_regex: "^(Releases|Briefings & Statements|Briefings and Statements|Home|Next|Previous)$"
+
+  # USTR 历史政策档案，适合关税、豁免、贸易协定等。
+  - name: "ustr_press_releases"
+    kind: "paginated_html"
+    location: "https://ustr.gov/category/document-type/press-release"
+    page_template: "https://ustr.gov/category/document-type/press-release?page={page}"
+    page_start: 1
+    page_end: 20
+    page_step: 1
+    source: "USTR"
+    event_group: "policy"
+    event_type: "press_release"
+    impact_type: "high"
+    confidence: 0.9
+    source_priority: 98
+    link_include_regex: "^(?:https?://(?:www\\.)?ustr\\.gov/|/about/policy-offices/press-office/press-releases/)"
+    link_exclude_regex: "/page/\\d+/?$"
+    title_exclude_regex: "^(Page \\d+|Previous|Next|Home)$"
+
+  # Treasury 历史政策档案，适合制裁、财政部公告、国际金融政策。
+  # 同样走分页档案页，方便做历史窗口回放。
+  - name: "treasury_press_releases"
+    kind: "paginated_html"
+    location: "https://home.treasury.gov/news/press-releases?page=1"
+    page_template: "https://home.treasury.gov/news/press-releases?page={page}"
+    page_start: 1
+    page_end: 40
+    page_step: 1
+    source: "Treasury"
+    event_group: "policy"
+    event_type: "press_release"
+    impact_type: "high"
+    confidence: 0.9
+    source_priority: 98
+    link_include_regex: "/news/press-releases/"
+
+  # BLS 官方宏观档案，适合 CPI / PPI / 就业数据等高冲击事件。
+  - name: "bls_cpi_archive"
+    kind: "paginated_html"
+    location: "https://www.bls.gov/bls/news-release/cpi.htm"
+    page_template: "https://www.bls.gov/bls/news-release/cpi.htm"
+    page_start: 1
+    page_end: 1
+    page_step: 1
+    source: "BLS"
+    event_group: "macro"
+    event_type: "CPI_release"
+    impact_type: "high"
+    confidence: 0.9
+    source_priority: 95
+    field_map:
+      event_ts: "link"
+      headline: "title"
+      url: "link"
+      notes: "description"
+    link_include_regex: "^(?:https?://www\\.bls\\.gov/news\\.release/archives/cpi_.*\\.htm|/news\\.release/archives/cpi_.*\\.htm)$"
+    title_exclude_regex: "^(Current edition|Archived News Releases|Consumer Price Index|CPI)$"
+
+  - name: "bls_employment_archive"
+    kind: "paginated_html"
+    location: "https://www.bls.gov/bls/news-release/empsit.htm"
+    page_template: "https://www.bls.gov/bls/news-release/empsit.htm"
+    page_start: 1
+    page_end: 1
+    page_step: 1
+    source: "BLS"
+    event_group: "macro"
+    event_type: "employment_release"
+    impact_type: "high"
+    confidence: 0.9
+    source_priority: 95
+    field_map:
+      event_ts: "link"
+      headline: "title"
+      url: "link"
+      notes: "description"
+    link_include_regex: "^(?:https?://www\\.bls\\.gov/news\\.release/archives/empsit_.*\\.htm|/news\\.release/archives/empsit_.*\\.htm)$"
+    title_exclude_regex: "^(Current edition|Archived News Releases|Employment Situation|Employment)$"

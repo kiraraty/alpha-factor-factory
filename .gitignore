@@ -1,0 +1,14 @@
+.venv/
+__pycache__/
+*.pyc
+*.pyo
+*.sqlite3
+.DS_Store
+
+outputs/
+data/gdelt_events/
+data/parquet/
+
+.env
+.env.*
+!.env.example

@@ -1,0 +1,90 @@
+data:
+  ohlcv_path: "data/raw/ohlcv_test.csv"
+  external_signal_path: "data/raw/external_signals.csv"
+  timestamp_col: "timestamp"
+
+target:
+  horizon_bars: 3
+
+alignment:
+  allow_exact_matches: false  # 防止同 bar 信号前视偏差
+
+cost:
+  fee_bps: 8                 # 加密现货 taker 约 4-10bps；合约/小币种更高
+  slippage_bps: 5            # 小币种深度浅，5bps 是保守下限
+  bars_per_year: 365         # 加密 24/7：日线=365，小时线=8760，分钟线=525600
+
+evaluation:
+  rolling_ic_window: 120
+  min_samples: 300
+  min_abs_rank_ic: 0.02
+  min_ic_stability: 0.10
+  min_net_return: 0.00
+
+selection:
+  top_n: 15
+
+dedup:
+  enabled: true
+  ic_threshold: 0.70       # 因子相关性 >= 此值视为冗余，跳过
+  method: "spearman"        # spearman 或 pearson
+
+walk_forward:
+  enabled: true
+  n_splits: 3               # 滚动窗口折数
+  test_ratio: 0.20           # 每折测试期占总数据比例
+  min_train_bars: 500        # 最小训练样本数
+  min_test_bars: 200         # 最小测试样本数
+  aggregate: "strict"        # strict=所有折都通过, mean=平均指标通过
+
+output:
+  leaderboard_path: "outputs/factor_leaderboard.csv"
+  candidates_path: "outputs/final_candidates.csv"
+
+automation:
+  interval_minutes: 30
+  lock_path: "outputs/.factory.lock"
+  db_path: "outputs/factory_runs.sqlite3"
+  run_manifest_path: "outputs/last_run_manifest.json"
+  results_dir: "outputs/runs"
+  strategy_pool_path: "outputs/strategy_pool.csv"
+
+strategy_generation:
+  seed: 42
+  base_factors_n: 8
+  strategies_per_factor: 5
+  max_total_strategies: 120
+  fallback_top_leaderboard: true
+  allow_short: true
+  hold_bars_choices: [3, 6, 12, 24]
+  entry_z_choices: [0.8, 1.2, 1.6, 2.0]
+  exit_z_choices: [0.2, 0.4, 0.6]
+  styles: ["trend_follow", "mean_revert"]
+  # 可选：由大模型外部生成的 JSON list（策略补丁）路径
+  # llm_override_path: "configs/llm_strategy_overrides.json"
+
+llm_combo:
+  enabled: false
+  base_url: "https://api.openai.com/v1"
+  model: "gpt-4o-mini"
+  fallback_models: []
+  api_key_env: "OPENAI_API_KEY"
+  fallback_base_url: ~
+  fallback_model: ~
+  fallback_api_key_env: ~
+  max_combos: 8
+  top_factor_pool: 24
+  temperature: 0.2
+  timeout_sec: 90
+  max_retries: 1
+  combo_zscore_window: 120
+
+strategy_backtest:
+  zscore_window: 120
+
+strategy_validation:
+  min_total_return: 0.00
+  min_sharpe: 0.10
+  max_drawdown: 0.35
+  min_trades: 5
+  max_turnover: 1.80

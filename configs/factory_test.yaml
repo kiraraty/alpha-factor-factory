@@ -1,0 +1,74 @@
+data:
+  ohlcv_path: "data/raw/ohlcv_test.csv"
+  external_signal_path: ~
+  timestamp_col: "timestamp"
+
+target:
+  horizon_bars: 3
+
+alignment:
+  allow_exact_matches: false
+
+cost:
+  fee_bps: 4
+  slippage_bps: 2
+
+evaluation:
+  rolling_ic_window: 120
+  min_samples: 300
+  min_abs_rank_ic: 0.02
+  min_ic_stability: 0.10
+  min_net_return: 0.00
+
+selection:
+  top_n: 15
+
+dedup:
+  enabled: true
+  ic_threshold: 0.70
+  method: "spearman"
+
+walk_forward:
+  enabled: true
+  n_splits: 3
+  test_ratio: 0.20
+  min_train_bars: 500
+  min_test_bars: 200
+  aggregate: "strict"
+
+output:
+  leaderboard_path: "outputs/test_leaderboard.csv"
+  candidates_path: "outputs/test_candidates.csv"
+
+automation:
+  interval_minutes: 30
+  lock_path: "outputs/.test_factory.lock"
+  db_path: "outputs/test_factory_runs.sqlite3"
+  run_manifest_path: "outputs/test_last_run_manifest.json"
+  results_dir: "outputs/test_runs"
+  strategy_pool_path: "outputs/test_strategy_pool.csv"
+
+strategy_generation:
+  seed: 42
+  base_factors_n: 5
+  strategies_per_factor: 3
+  max_total_strategies: 60
+  fallback_top_leaderboard: true
+  allow_short: true
+  hold_bars_choices: [3, 6, 12]
+  entry_z_choices: [0.8, 1.2, 1.6]
+  exit_z_choices: [0.2, 0.4]
+  styles: ["trend_follow", "mean_revert"]
+
+llm_combo:
+  enabled: false
+
+strategy_backtest:
+  zscore_window: 120
+
+strategy_validation:
+  min_total_return: 0.00
+  min_sharpe: 0.10
+  max_drawdown: 0.35
+  min_trades: 3
+  max_turnover: 1.80
